@@ -31,7 +31,7 @@ const NAV_SECTIONS: { labelKey: string; items: NavItem[] }[] = [
   {
     labelKey: "navSectionCreate",
     items: [
-      { key: "navHome", href: "/start", icon: "home" },
+      { key: "navHome", href: "/affiliate-studio", icon: "home" },
       { key: "navNew", href: "/project/new", icon: "plus", proOnly: true },
       { key: "navClone", href: "/project/clone", icon: "film" },
       { key: "navMediaLab", href: "/media-lab", icon: "scan", proOnly: true },
@@ -167,9 +167,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen">
       {/* Desktop sidebar */}
       <aside className={`sticky top-0 cf-shell-side hidden h-dvh shrink-0 flex-col transition-[width] md:flex ${collapsed ? "w-14" : "w-56"}`}>
-        <Link href="/start" aria-label="ClipForge" className={`cf-shell-brand border-b border-border py-5 ${collapsed ? "justify-center" : "px-5"}`}>
+        <Link href="/affiliate-studio" aria-label="Affiliate Studio" className={`cf-shell-brand border-b border-border py-5 ${collapsed ? "justify-center" : "px-5"}`}>
           <img src="/icon.svg" alt="" width={30} height={30} className="rounded-[9px]" />
-          {!collapsed && <span >ClipForge</span>}
+          {!collapsed && <span >Affiliate Studio</span>}
         </Link>
         <nav className={`flex-1 overflow-y-auto pb-3 ${collapsed ? "px-2" : "px-3"}`}>
           {sections.map((section) => (
@@ -239,9 +239,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Content column; mobile gets a slim top bar with a menu */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-50 flex h-12 items-center justify-between border-b border-border/50 bg-sidebar px-4 md:hidden">
-          <Link href="/start" className="flex items-center gap-2">
+          <Link href="/affiliate-studio" className="flex items-center gap-2">
             <img src="/icon.svg" alt="" width={24} height={24} className="rounded-[7px]" />
-            <span className="text-base font-semibold tracking-tight">ClipForge</span>
+            <span className="text-base font-semibold tracking-tight">Affiliate Studio</span>
           </Link>
           <div className="flex items-center gap-1">
             <TaskCenter collapsed />
