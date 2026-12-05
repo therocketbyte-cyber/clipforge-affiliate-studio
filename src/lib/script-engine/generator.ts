@@ -337,7 +337,10 @@ export async function completeWithJsonRetry<T>(
  */
 export async function generateScript(input: ScriptInput): Promise<GeneratedScript[]> {
   const client = createClient(input.llmConfig);
-  const userPrompt = buildBatchPrompt(input, batchCountFor(input.llmConfig.baseUrl));
+  const userPrompt = buildBatchPrompt(
+    input,
+    input.malaysiaAffiliate ? 3 : batchCountFor(input.llmConfig.baseUrl),
+  );
 
   // Transient free-endpoint failures retry inside the client; unparseable replies retry once with
   // the parse error echoed back. json_object mode is safe here: the batch prompt's top level is
