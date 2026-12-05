@@ -717,6 +717,8 @@ export interface ScriptGenerationInput {
   performanceHint?: string;
   /** pin the opening hook mechanism (HOOK_PATTERNS id) — anti-homogenization batch rotation assigns a different one per video */
   preferredHookId?: string;
+  /** Force the Malaysia TikTok affiliate framework and Bahasa Melayu output. */
+  malaysiaAffiliate?: boolean;
 }
 
 /**
@@ -740,6 +742,7 @@ export function buildUserPrompt(input: ScriptGenerationInput): string {
     usageAdvantage,
     performanceHint,
     preferredHookId,
+    malaysiaAffiliate = false,
   } = input;
 
   // fetch category templates
@@ -842,9 +845,6 @@ export function buildUserPrompt(input: ScriptGenerationInput): string {
   parts.push(`模板名称：${referenceTemplate.name}`);
   parts.push(`参考示例：\n${referenceTemplate.example}`);
 
-  // Malaysia TikTok Affiliate Studio: stable five-beat framework is the default for this fork.
-  parts.push(`\\n${MALAYSIA_AFFILIATE_RETENTION_DIRECTIVE}`);
-
   // append custom requirements
   if (customRequirements) {
     parts.push(`\n【用户额外要求】`);
@@ -860,10 +860,28 @@ export function buildUserPrompt(input: ScriptGenerationInput): string {
   // Placed last for maximum prominence, overrides any "中文" wording in the spec above.
   // Same technique used in the topic path (buildTopicPrompt).
   const productText = `${productName || ""} ${productDescription || ""} ${usageAdvantage || ""}`;
-  if (productText.trim() && !/[一-鿿]/.test(productText)) {
+  if (!malaysiaAffiliate && productText.trim() && !/[一-鿿]/.test(productText)) {
     parts.push(
       `\n【LANGUAGE — IMPORTANT, overrides any "中文" wording above】The product info is NOT in Chinese. Write every "title" and "voiceover" field in the SAME language as the product (e.g. natural English for an overseas TikTok Shop audience), never Chinese. Keep "searchTerms" in English as usual; "description"/"camera" may be concise English.`
     );
+  }
+
+  // This directive is last so the Malaysia language and timing requirements override legacy defaults.
+  if (malaysiaAffiliate) {
+    parts.push(`\n${MALAYSIA_AFFILIATE_RETENTION_DIRECTIVE}
+【WAJIB — OUTPUT BAHASA】
+Tulis semua title, voiceover, description, camera, SEO title, description dan CTA dalam Bahasa Melayu Malaysia yang natural. Gunakan "I", bukan "aku". Jangan keluarkan skrip dalam bahasa Cina, Indonesia atau English kecuali istilah produk yang memang tertera.
+
+【WAJIB — STRUKTUR 30 SAAT, TEPAT 5 SHOTS】
+Output tepat 5 shots dengan durations dan jenis berikut. Jangan tambah atau buang shot:
+1. shotId 1, type "hook", duration 3 — HOOK 00:00–00:03
+2. shotId 2, type "pain_point", duration 9 — TENSION 00:03–00:12
+3. shotId 3, type "product_reveal", duration 10 — DEVELOPMENT 00:12–00:22
+4. shotId 4, type "demo", duration 5 — PAYOFF 00:22–00:27
+5. shotId 5, type "cta", duration 3 — LOOP / CTA 00:27–00:30
+Set totalDuration kepada 30. Jumlah duration mesti tepat 30 saat. Isi setiap shot dengan visual yang boleh dirakam, camera, voiceover, visualSource dan searchTerms jika diminta oleh schema. Jangan gunakan testimoni atau social proof rekaan.
+Sediakan tepat 3 scripts dengan angle pembeli yang benar-benar berbeza. Masukkan SEO caption dan hashtags yang relevan.
+`);
   }
 
   return parts.join("\n");
