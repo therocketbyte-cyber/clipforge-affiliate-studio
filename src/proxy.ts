@@ -39,6 +39,36 @@ function corsHeaders(origin: string, req: NextRequest): Record<string, string> {
 }
 
 export function proxy(req: NextRequest) {
+  // A hosted fork must never be exposed publicly without an access password.
+  // Deployments set APP_ACCESS_PASSWORD (ASCII, long and random); Basic Auth is
+  // enforced for pages and APIs before they can read/write the single-user data volume.
+  const accessPassword = process.env.APP_ACCESS_PASSWORD;
+  if (process.env.NODE_ENV === "production" && !accessPassword) {
+    return new NextResponse("APP_ACCESS_PASSWORD must be configured before exposing Affiliate Studio.", {
+      status: 503,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
+  if (accessPassword) {
+    const authorization = req.headers.get("authorization") || "";
+    const encoded = authorization.startsWith("Basic ") ? authorization.slice(6) : "";
+    let valid = false;
+    try {
+      valid = atob(encoded) === `affiliate:${accessPassword}`;
+    } catch {
+      valid = false;
+    }
+    if (!valid) {
+      return new NextResponse("Authentication required", {
+        status: 401,
+        headers: {
+          "WWW-Authenticate": 'Basic realm="Affiliate Studio", charset="UTF-8"',
+          "Cache-Control": "no-store",
+        },
+      });
+    }
+  }
+
   const origin = allowedOrigin(req.headers.get("origin"));
   // answer preflights here — API routes have no OPTIONS handlers
   if (req.method === "OPTIONS" && origin) {
@@ -51,4 +81,7 @@ export function proxy(req: NextRequest) {
   return res;
 }
 
-export const config = { matcher: "/api/:path*" };
+export const config = {
+  // Protect every application route except immutable Next assets and public icons.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|opengraph-image.png).*)"],
+};
