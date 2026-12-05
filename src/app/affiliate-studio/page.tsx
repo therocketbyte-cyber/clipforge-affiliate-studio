@@ -20,6 +20,7 @@ const MAX_FILE_BYTES = 20 * 1024 * 1024;
 export default function AffiliateStudioPage() {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
+  const previewUrls = useRef<Set<string>>(new Set());
   const llm = useSettingsStore((state) => state.llm);
   const [productName, setProductName] = useState("");
   const [notes, setNotes] = useState("");
@@ -31,8 +32,9 @@ export default function AffiliateStudioPage() {
   const llmReady = Boolean(llm.apiKey.trim() && llm.baseUrl.trim() && llm.model.trim());
 
   useEffect(() => () => {
-    images.forEach((image) => URL.revokeObjectURL(image.preview));
-  }, [images]);
+    previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
+    previewUrls.current.clear();
+  }, []);
 
   const addFiles = (files: FileList | File[]) => {
     setError("");
@@ -47,10 +49,12 @@ export default function AffiliateStudioPage() {
         continue;
       }
       if (images.length + accepted.length >= MAX_IMAGES) break;
+      const preview = URL.createObjectURL(file);
+      previewUrls.current.add(preview);
       accepted.push({
         id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
         file,
-        preview: URL.createObjectURL(file),
+        preview,
       });
     }
     if (images.length + accepted.length >= MAX_IMAGES) {
@@ -62,7 +66,10 @@ export default function AffiliateStudioPage() {
   const removeImage = (id: string) => {
     setImages((current) => {
       const removed = current.find((image) => image.id === id);
-      if (removed) URL.revokeObjectURL(removed.preview);
+      if (removed) {
+        URL.revokeObjectURL(removed.preview);
+        previewUrls.current.delete(removed.preview);
+      }
       return current.filter((image) => image.id !== id);
     });
   };
