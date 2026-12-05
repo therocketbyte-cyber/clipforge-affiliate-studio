@@ -54,6 +54,21 @@ async function imagePathToBase64(imagePath: string): Promise<string> {
 }
 
 /** Normalize a frontend category value to a ProductCategory supported by the engine */
+function analysisObject(raw: unknown): Record<string, unknown> | null {
+  if (!raw) return null;
+  const start = raw.indexOf("{");
+  const end = raw.lastIndexOf("}");
+  if (start < 0 || end <= start) return null;
+  try {
+    const value = JSON.parse(raw.slice(start, end + 1)) as unknown;
+    return value && typeof value === "object" && !Array.isArray(value)
+      ? value as Record<string, unknown>
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 function normalizeCategory(raw: unknown): ProductCategory {
   const map: Record<string, ProductCategory> = {
     beauty: "beauty",
@@ -139,7 +154,8 @@ export async function POST(req: NextRequest) {
   } = body;
 
   // Support both frontend field naming conventions: category/productCategory, targetDuration/duration
-  const category = normalizeCategory(body.category ?? body.productCategory);
+  const requestedCategory = body.category ?? body.productCategory;
+  let category = requestedCategory ? normalizeCategory(requestedCategory) : "beauty";
   // detect smart-recommend ("auto"/unset) BEFORE normalizing, so the flywheel can pick a data-driven
   // default instead of the hardcoded pain_point fallback; an explicit style is always respected
   const rawStyle = String(body.styleType ?? "").toLowerCase();
@@ -149,8 +165,9 @@ export async function POST(req: NextRequest) {
   // data flywheel: performance feedback is on by default; pass insightMode:false to opt out
   const useInsights = body.insightMode !== false;
 
-  if (!productName) {
-    return apiError(req, "请填写商品名称", "Please enter the product name");
+  const requestedProductName = typeof productName === "string" ? productName.trim() : "";
+  if (!requestedProductName && (!Array.isArray(productImages) || productImages.length === 0)) {
+    return apiError(req, "请填写商品名称或上传商品图片", "Enter a product name or upload at least one product image");
   }
 
   if (!llmConfig?.baseUrl || !llmConfig?.apiKey || !llmConfig?.model) {
@@ -172,6 +189,15 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // For image-only affiliate input, use the fields extracted by the vision model where available.
+    const extracted = analysisObject(typeof analysis === "string" ? analysis : "");
+    const resolvedProductName = requestedProductName
+      || (typeof extracted?.productName === "string" && extracted.productName.trim())
+      || "Produk berdasarkan gambar";
+    if (!requestedCategory && typeof extracted?.category === "string") {
+      category = normalizeCategory(extracted.category);
+    }
+
     // Data flywheel (read side): pull the creator's real conversion feedback for this category.
     // Used two ways: (1) bias smart-recommend ("auto") mode toward the top-converting style,
     // (2) inject an advisory hint into the prompt so generated variants lean toward what sells.
@@ -182,7 +208,7 @@ export async function POST(req: NextRequest) {
 
     // Generate script (category/styleType/duration already normalized above)
     const scripts = await generateScript({
-      productName,
+      productName: resolvedProductName,
       category,
       productDescription,
       productAnalysis: analysis,
@@ -203,6 +229,7 @@ export async function POST(req: NextRequest) {
         typeof body.preferredHookId === "string" && HOOK_PATTERNS.some((p) => p.id === body.preferredHookId)
           ? body.preferredHookId
           : undefined,
+      malaysiaAffiliate: body.malaysiaAffiliate === true,
       llmConfig,
     });
 
@@ -246,7 +273,13 @@ export async function POST(req: NextRequest) {
         // Sync project status and analysis result
         await db
           .update(projects)
-          .set({ status: "scripting", ...(analysis && { productAnalysis: analysis }), updatedAt: new Date() })
+          .set({
+            status: "scripting",
+            ...(analysis && { productAnalysis: analysis }),
+            ...((!requestedProductName || body.malaysiaAffiliate === true) && { productName: resolvedProductName }),
+            ...((!requestedCategory || body.malaysiaAffiliate === true) && { productCategory: category }),
+            updatedAt: new Date(),
+          })
           .where(eq(projects.id, projectId));
       } catch (e) {
         // DB write failure must surface as an error — returning 200 would let the frontend navigate away thinking it succeeded, then read empty scripts from the DB (which may already have had their old scripts deleted)
@@ -255,7 +288,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    return NextResponse.json({ scripts: savedScripts, analysis });
+    return NextResponse.json({ scripts: savedScripts, analysis, productName: resolvedProductName, category });
   } catch (error) {
     console.error("脚本生成失败:", error);
     // LLM failures carry an actionable bilingual message (bad key / dead free endpoint / rate limit)
