@@ -184,13 +184,24 @@ export async function POST(req: NextRequest) {
         );
         analysis = await analyzeProduct(imageUrls, llmConfig);
       } catch (e) {
-        // Image analysis failure should not block script generation
-        console.warn("商品图片分析失败（已跳过）:", e);
+        console.warn("商品图片分析失败:", e);
+        if (body.malaysiaAffiliate === true) {
+          return NextResponse.json(
+            { error: "AI gagal membaca screenshot produk. Semak model Vision/API key anda, kemudian cuba sekali lagi." },
+            { status: 502 },
+          );
+        }
       }
     }
 
-    // For image-only affiliate input, use the fields extracted by the vision model where available.
+    // For affiliate scripts, do not generate copy from guesses when image analysis failed or returned no structured product facts.
     const extracted = analysisObject(typeof analysis === "string" ? analysis : "");
+    if (body.malaysiaAffiliate === true && !extracted) {
+      return NextResponse.json(
+        { error: "Maklumat produk tidak dapat diekstrak daripada screenshot. Cuba muat naik imej yang lebih jelas atau masukkan semula screenshot listing." },
+        { status: 422 },
+      );
+    }
     const resolvedProductName = requestedProductName
       || (typeof extracted?.productName === "string" && extracted.productName.trim())
       || "Produk berdasarkan gambar";
