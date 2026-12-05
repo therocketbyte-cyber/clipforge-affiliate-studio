@@ -55,7 +55,7 @@ async function imagePathToBase64(imagePath: string): Promise<string> {
 
 /** Normalize a frontend category value to a ProductCategory supported by the engine */
 function analysisObject(raw: unknown): Record<string, unknown> | null {
-  if (!raw) return null;
+  if (typeof raw !== "string" || !raw) return null;
   const start = raw.indexOf("{");
   const end = raw.lastIndexOf("}");
   if (start < 0 || end <= start) return null;
