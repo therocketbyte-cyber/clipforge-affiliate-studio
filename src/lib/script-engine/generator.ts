@@ -359,7 +359,13 @@ export async function generateScript(input: ScriptInput): Promise<GeneratedScrip
       ...jsonModeParams(input.llmConfig.baseUrl),
     },
     input.llmConfig,
-    (content) => parseScriptResponse(content, input.styleType),
+    (content) => {
+      const scripts = parseScriptResponse(content, input.styleType);
+      if (input.malaysiaAffiliate && scripts.length !== 3) {
+        throw new Error(`Affiliate mode requires exactly 3 script variants; received ${scripts.length}.`);
+      }
+      return scripts;
+    },
   );
 }
 
