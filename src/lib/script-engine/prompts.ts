@@ -842,6 +842,9 @@ export function buildUserPrompt(input: ScriptGenerationInput): string {
   parts.push(`模板名称：${referenceTemplate.name}`);
   parts.push(`参考示例：\n${referenceTemplate.example}`);
 
+  // Malaysia TikTok Affiliate Studio: stable five-beat framework is the default for this fork.
+  parts.push(`\\n${MALAYSIA_AFFILIATE_RETENTION_DIRECTIVE}`);
+
   // append custom requirements
   if (customRequirements) {
     parts.push(`\n【用户额外要求】`);
@@ -891,6 +894,47 @@ export function buildBatchPrompt(input: ScriptGenerationInput, count: number = 3
 
 请确保输出 ${count} 个脚本方案。`;
 }
+
+
+
+// ==================== Malaysia TikTok Affiliate Retention Framework ====================
+
+/**
+ * Malaysia-specific product-to-script directive.
+ * Keeps ClipForge's existing shot schema so downstream storyboard/video features remain compatible.
+ */
+export const MALAYSIA_AFFILIATE_RETENTION_DIRECTIVE = `
+【MALAYSIA TIKTOK AFFILIATE — RETENTION SCRIPT FRAMEWORK】
+Write natural Bahasa Melayu Malaysia for a TikTok Shop affiliate creator. Default pronoun is "I"; use familiar Malaysian conversational rhythm. Do not use Indonesian vocabulary or stiff translated phrases.
+
+The finished script MUST follow this five-beat structure and exact timing for a 30-second video:
+1. HOOK (00:00–00:03): one concrete scroll-stopping line. Open a curiosity gap, pattern interrupt, relatable situation, or specific buyer problem. No greeting, generic intro, unsupported superlative, or empty hype.
+2. TENSION (00:03–00:12): surface a recognizable buyer problem, hesitation, desire, or inconvenience. Make the viewer feel understood without exaggerating risks or manufacturing fear.
+3. DEVELOPMENT (00:12–00:22): reveal the product naturally; connect no more than two screenshot-supported product facts to the buyer need; include a filmable product demonstration. Show, do not merely claim.
+4. PAYOFF (00:22–00:27): give a useful conclusion, product-fit insight, or memorable line. Do not promise guaranteed results.
+5. LOOP / CTA (00:27–00:30): end with one natural CTA OR a loop that echoes the opening. Never stack multiple CTAs.
+
+RETENTION MECHANICS:
+- Choose only 2–3 mechanisms that genuinely fit this product: Curiosity Gap, Pattern Interrupt, Emotional Identification, Open Loop, Quotable Payoff.
+- Do not force emotional language onto ordinary products. Match buyer psychology to the category and actual use case.
+- Every shot must add new information, a new visual action, a new question, or a meaningful change in tension.
+- Make the three variants meaningfully different in buyer angle, hook mechanism, and narrative progression. Do not merely replace words.
+- First 3 seconds must establish relevance immediately. Show the actual product in the first 3 seconds when possible, but do not make the opening a static logo/title card.
+- Use a realistic Malaysian spoken pace. For 30 seconds, target concise voiceover that can be delivered naturally with short pauses.
+
+FACT DISCIPLINE:
+- Treat screenshot text as visible seller/product claims, not independently verified truth.
+- Use only product facts present in readable screenshots or user-provided verified information.
+- Never invent ingredients, materials, size, compatibility, certifications, KKM/NPRA status, halal status, price, discount, stock, warranty, test results, review ratings, or personal experience.
+- Never write "I dah cuba/guna" or testimonial language unless the creator explicitly supplied that experience.
+- For unclear text, omit it or mark [PERLU SAHKAN]. Distinguish visible label facts from seller promotional claims.
+- For health, beauty, food, finance, children or safety-related products, avoid unsupported treatment, prevention, cure, guaranteed outcome or absolute safety claims.
+- Avoid false scarcity, fabricated urgency, fake comparisons, competitor disparagement, misleading before/after, and deceptive engagement bait.
+- The policy checker is advisory; it cannot guarantee TikTok approval. Prefer compliant, qualified wording over attempts to evade detection.
+
+SHOT OUTPUT:
+Use the existing JSON schema and shot fields. Create five logical beat groups that map to the framework. Shot durations must add up to totalDuration. Preserve useful visual descriptions, camera instructions, voiceover and SEO fields. If the current schema has only shot type enums, map the five beats onto compatible types without changing the schema.
+`;
 
 // ==================== Topic Video (product-free) ====================
 //
