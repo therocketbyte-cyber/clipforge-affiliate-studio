@@ -717,6 +717,8 @@ export interface ScriptGenerationInput {
   performanceHint?: string;
   /** pin the opening hook mechanism (HOOK_PATTERNS id) — anti-homogenization batch rotation assigns a different one per video */
   preferredHookId?: string;
+  /** Force the Malaysia TikTok affiliate framework and Bahasa Melayu output. */
+  malaysiaAffiliate?: boolean;
 }
 
 /**
@@ -740,6 +742,7 @@ export function buildUserPrompt(input: ScriptGenerationInput): string {
     usageAdvantage,
     performanceHint,
     preferredHookId,
+    malaysiaAffiliate = false,
   } = input;
 
   // fetch category templates
@@ -857,10 +860,28 @@ export function buildUserPrompt(input: ScriptGenerationInput): string {
   // Placed last for maximum prominence, overrides any "中文" wording in the spec above.
   // Same technique used in the topic path (buildTopicPrompt).
   const productText = `${productName || ""} ${productDescription || ""} ${usageAdvantage || ""}`;
-  if (productText.trim() && !/[一-鿿]/.test(productText)) {
+  if (!malaysiaAffiliate && productText.trim() && !/[一-鿿]/.test(productText)) {
     parts.push(
       `\n【LANGUAGE — IMPORTANT, overrides any "中文" wording above】The product info is NOT in Chinese. Write every "title" and "voiceover" field in the SAME language as the product (e.g. natural English for an overseas TikTok Shop audience), never Chinese. Keep "searchTerms" in English as usual; "description"/"camera" may be concise English.`
     );
+  }
+
+  // This directive is last so the Malaysia language and timing requirements override legacy defaults.
+  if (malaysiaAffiliate) {
+    parts.push(`\n${MALAYSIA_AFFILIATE_RETENTION_DIRECTIVE}
+【WAJIB — OUTPUT BAHASA】
+Tulis semua title, voiceover, description, camera, SEO title, description dan CTA dalam Bahasa Melayu Malaysia yang natural. Gunakan "I", bukan "aku". Jangan keluarkan skrip dalam bahasa Cina, Indonesia atau English kecuali istilah produk yang memang tertera.
+
+【WAJIB — STRUKTUR 30 SAAT, TEPAT 5 SHOTS】
+Output tepat 5 shots dengan durations dan jenis berikut. Jangan tambah atau buang shot:
+1. shotId 1, type "hook", duration 3 — HOOK 00:00–00:03
+2. shotId 2, type "pain_point", duration 9 — TENSION 00:03–00:12
+3. shotId 3, type "product_reveal", duration 10 — DEVELOPMENT 00:12–00:22
+4. shotId 4, type "demo", duration 5 — PAYOFF 00:22–00:27
+5. shotId 5, type "cta", duration 3 — LOOP / CTA 00:27–00:30
+Set totalDuration kepada 30. Jumlah duration mesti tepat 30 saat. Isi setiap shot dengan visual yang boleh dirakam, camera, voiceover, visualSource dan searchTerms jika diminta oleh schema. Jangan gunakan testimoni atau social proof rekaan.
+Sediakan tepat 3 scripts dengan angle pembeli yang benar-benar berbeza. Masukkan SEO caption dan hashtags yang relevan.
+`);
   }
 
   return parts.join("\n");
@@ -891,6 +912,47 @@ export function buildBatchPrompt(input: ScriptGenerationInput, count: number = 3
 
 请确保输出 ${count} 个脚本方案。`;
 }
+
+
+
+// ==================== Malaysia TikTok Affiliate Retention Framework ====================
+
+/**
+ * Malaysia-specific product-to-script directive.
+ * Keeps ClipForge's existing shot schema so downstream storyboard/video features remain compatible.
+ */
+export const MALAYSIA_AFFILIATE_RETENTION_DIRECTIVE = `
+【MALAYSIA TIKTOK AFFILIATE — RETENTION SCRIPT FRAMEWORK】
+Write natural Bahasa Melayu Malaysia for a TikTok Shop affiliate creator. Default pronoun is "I"; use familiar Malaysian conversational rhythm. Do not use Indonesian vocabulary or stiff translated phrases.
+
+The finished script MUST follow this five-beat structure and exact timing for a 30-second video:
+1. HOOK (00:00–00:03): one concrete scroll-stopping line. Open a curiosity gap, pattern interrupt, relatable situation, or specific buyer problem. No greeting, generic intro, unsupported superlative, or empty hype.
+2. TENSION (00:03–00:12): surface a recognizable buyer problem, hesitation, desire, or inconvenience. Make the viewer feel understood without exaggerating risks or manufacturing fear.
+3. DEVELOPMENT (00:12–00:22): reveal the product naturally; connect no more than two screenshot-supported product facts to the buyer need; include a filmable product demonstration. Show, do not merely claim.
+4. PAYOFF (00:22–00:27): give a useful conclusion, product-fit insight, or memorable line. Do not promise guaranteed results.
+5. LOOP / CTA (00:27–00:30): end with one natural CTA OR a loop that echoes the opening. Never stack multiple CTAs.
+
+RETENTION MECHANICS:
+- Choose only 2–3 mechanisms that genuinely fit this product: Curiosity Gap, Pattern Interrupt, Emotional Identification, Open Loop, Quotable Payoff.
+- Do not force emotional language onto ordinary products. Match buyer psychology to the category and actual use case.
+- Every shot must add new information, a new visual action, a new question, or a meaningful change in tension.
+- Make the three variants meaningfully different in buyer angle, hook mechanism, and narrative progression. Do not merely replace words.
+- First 3 seconds must establish relevance immediately. Show the actual product in the first 3 seconds when possible, but do not make the opening a static logo/title card.
+- Use a realistic Malaysian spoken pace. For 30 seconds, target concise voiceover that can be delivered naturally with short pauses.
+
+FACT DISCIPLINE:
+- Treat screenshot text as visible seller/product claims, not independently verified truth.
+- Use only product facts present in readable screenshots or user-provided verified information.
+- Never invent ingredients, materials, size, compatibility, certifications, KKM/NPRA status, halal status, price, discount, stock, warranty, test results, review ratings, or personal experience.
+- Never write "I dah cuba/guna" or testimonial language unless the creator explicitly supplied that experience.
+- For unclear text, omit it or mark [PERLU SAHKAN]. Distinguish visible label facts from seller promotional claims.
+- For health, beauty, food, finance, children or safety-related products, avoid unsupported treatment, prevention, cure, guaranteed outcome or absolute safety claims.
+- Avoid false scarcity, fabricated urgency, fake comparisons, competitor disparagement, misleading before/after, and deceptive engagement bait.
+- The policy checker is advisory; it cannot guarantee TikTok approval. Prefer compliant, qualified wording over attempts to evade detection.
+
+SHOT OUTPUT:
+Use the existing JSON schema and shot fields. Create five logical beat groups that map to the framework. Shot durations must add up to totalDuration. Preserve useful visual descriptions, camera instructions, voiceover and SEO fields. If the current schema has only shot type enums, map the five beats onto compatible types without changing the schema.
+`;
 
 // ==================== Topic Video (product-free) ====================
 //

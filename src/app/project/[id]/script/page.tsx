@@ -165,6 +165,7 @@ export default function ScriptPage() {
             styleType: "auto",
             videoMode: projectMeta.videoMode,
             productImages: projectMeta.productImages,
+            malaysiaAffiliate: true,
             llmConfig: {
               baseUrl: llm.baseUrl,
               apiKey: llm.apiKey,

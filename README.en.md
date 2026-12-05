@@ -609,3 +609,19 @@ Modification / redistribution (incl. SaaS) must stay open-source and keep attrib
 <sub><b>Keywords</b>: AI short-video generator · AI shopping video · one-sentence to video · text to video · faceless video generator · AI short video maker · TikTok / Reels / Shorts / Douyin / Kuaishou / Xiaohongshu maker · AI UGC e-commerce ads · AI voiceover · free-stock auto editing · open-source / self-hosted video tool · AI script generation · MCP server · ClipForge (formerly 带货剪手 / daihuo-jianshou).</sub>
 
 <sub>ClipForge is an independent open-source project, not officially affiliated with TikTok, Douyin, Kuaishou, Xiaohongshu, YouTube, Shopify, Amazon, Microsoft, OpenAI or any model provider; follow each third-party model's and asset's terms when using them.</sub>
+
+
+## Affiliate Studio (Malaysia fork)
+
+This fork adds a simplified Malaysia TikTok affiliate script workflow at `/affiliate-studio`:
+- Upload up to 8 product screenshots, optionally enter a product name and verified notes.
+- Generate 3 distinct 30-second Bahasa Melayu Malaysia scripts using the five-beat retention framework.
+- Product facts must be grounded in screenshot-visible content or creator-supplied verified notes; listing claims are not treated as independently verified evidence.
+
+### Hosted deployment security
+
+Set a strong, random ASCII `APP_ACCESS_PASSWORD` environment variable before deploying this app to a public host. The Next.js proxy enforces HTTP Basic Authentication on application pages and APIs. In production, the app returns HTTP 503 if the password is missing. Keep the deployment single-user unless you implement proper per-user authentication and data isolation.
+
+Use HTTPS at the hosting platform. The app stores its projects, uploads and renders on the mounted `/data` volume. LLM provider settings are configured in the browser's Settings page; never commit API keys to the repository.
+
+This repository is derived from ClipForge and retains the upstream AGPL-3.0-only license. Keep source notices and provide the corresponding source for deployed modified versions as required by that license.
